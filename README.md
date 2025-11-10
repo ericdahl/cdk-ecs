@@ -10,12 +10,12 @@ This app creates:
 
 ## Quick start
 
-```
+```bash
 # Setup environment
 
 $ git clone ...
 $ cd cdk-ecs
-$ python3.7 -m venv .venv
+$ python3 -m venv .venv
 $ source .venv/bin/activate
 (.venv) $ pip install -r requirements.txt
 
@@ -32,9 +32,9 @@ cdk-ecs-fargate-nginx.nginxServiceURL39DAA5BC = http://cdk-e-nginx-1W4VIZUD1XMEM
 
 ## Optional
 
-### Set key pair name to allow for SSH in to EC2 nodes
+### Set key pair name to allow for SSH into EC2 nodes
 
-```
+```bash
 $ export EC2_KEY_PAIR_NAME=<your key name>
 $ cdk deploy --all
 $ ssh -J <bastion_ip> <target_ip>
@@ -42,17 +42,16 @@ $ ssh -J <bastion_ip> <target_ip>
 
 ## Other commands
 
-```
-# show changes to be made
+```bash
+# Show changes to be made
 $ cdk diff --all
 
-# show CloudFormation scripts that are used
+# Show CloudFormation templates that are generated
 $ cdk synth
-
 ```
 
 ## Clean up
 
-```
+```bash
 $ cdk destroy --all
 ```

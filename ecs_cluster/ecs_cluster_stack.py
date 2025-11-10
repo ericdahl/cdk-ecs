@@ -1,13 +1,13 @@
-from aws_cdk import core
-import aws_cdk.aws_ecs as ecs
-import aws_cdk.aws_ec2 as ec2
-import aws_cdk.core as cdk_core
+from aws_cdk import Stack, Duration
+from aws_cdk import aws_ecs as ecs
+from aws_cdk import aws_ec2 as ec2
+from constructs import Construct
 import os
 
 
-class EcsClusterStack(core.Stack):
+class EcsClusterStack(Stack):
 
-    def __init__(self, scope: core.Construct, construct_id: str, vpc, ec2_capacity=False, **kwargs) -> None:
+    def __init__(self, scope: Construct, construct_id: str, vpc, ec2_capacity=False, **kwargs) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
         self.cluster = ecs.Cluster(self, "CdkCluster",
@@ -20,11 +20,10 @@ class EcsClusterStack(core.Stack):
                                             instance_type=ec2.InstanceType.of(ec2.InstanceClass.BURSTABLE3_AMD,
                                                                               ec2.InstanceSize.SMALL),
                                             key_name=key_name,
-                                            cooldown=cdk_core.Duration.seconds(30),
+                                            cooldown=Duration.seconds(30),
                                             min_capacity=1,
                                             max_capacity=5)
 
-            # note: CDK doesn't support ECS capacity providers yet
             asg.scale_to_track_metric("CpuReservationScalingPolicy",
                                       metric=self.cluster.metric_cpu_reservation(),
                                       target_value=50)
