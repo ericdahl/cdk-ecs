@@ -1,23 +1,24 @@
-from aws_cdk import core
-import aws_cdk.aws_ecs as ecs
-import aws_cdk.aws_ecs_patterns as ecsPatterns
-import aws_cdk.aws_applicationautoscaling as applicationautoscaling
+from aws_cdk import Stack
+from aws_cdk import aws_ecs as ecs
+from aws_cdk import aws_ecs_patterns as ecs_patterns
+from aws_cdk import aws_applicationautoscaling as appscaling
+from constructs import Construct
 
 
-class EcsServiceEc2Nginx(core.Stack):
+class EcsServiceEc2Nginx(Stack):
 
-    def __init__(self, scope: core.Construct, construct_id: str, cluster, **kwargs) -> None:
+    def __init__(self, scope: Construct, construct_id: str, cluster, **kwargs) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
-        service = ecsPatterns.ApplicationLoadBalancedEc2Service(self, "nginx",
-                                                                cluster=cluster,
-                                                                memory_limit_mib=1024,
-                                                                cpu=512,
-                                                                task_image_options=ecsPatterns.ApplicationLoadBalancedTaskImageOptions(
-                                                                    image=ecs.ContainerImage.from_registry(
-                                                                        "nginx:stable"),
-                                                                )
-                                                                )
+        service = ecs_patterns.ApplicationLoadBalancedEc2Service(self, "nginx",
+                                                                 cluster=cluster,
+                                                                 memory_limit_mib=1024,
+                                                                 cpu=512,
+                                                                 task_image_options=ecs_patterns.ApplicationLoadBalancedTaskImageOptions(
+                                                                     image=ecs.ContainerImage.from_registry(
+                                                                         "nginx:stable"),
+                                                                 )
+                                                                 )
 
         target = service.service.auto_scale_task_count(min_capacity=1,
                                                        max_capacity=10)
@@ -27,6 +28,6 @@ class EcsServiceEc2Nginx(core.Stack):
                                       target_group=service.target_group)
 
         target.scale_on_schedule("TestSchedulePolicy",
-                                 schedule=applicationautoscaling.Schedule.cron(hour="8", minute="0"),
+                                 schedule=appscaling.Schedule.cron(hour="8", minute="0"),
                                  min_capacity=3
                                  )
