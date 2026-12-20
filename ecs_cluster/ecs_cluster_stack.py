@@ -19,6 +19,7 @@ class EcsClusterStack(Stack):
             asg = self.cluster.add_capacity("CdkClusterCapacity",
                                             instance_type=ec2.InstanceType.of(ec2.InstanceClass.BURSTABLE3_AMD,
                                                                               ec2.InstanceSize.SMALL),
+                                            machine_image=ecs.EcsOptimizedImage.amazon_linux2023(),
                                             key_name=key_name,
                                             cooldown=Duration.seconds(30),
                                             min_capacity=1,
@@ -33,6 +34,7 @@ class EcsClusterStack(Stack):
 
             bastion = ec2.BastionHostLinux(self, "CdkBastion",
                                            vpc=vpc,
+                                           machine_image=ec2.MachineImage.latest_amazon_linux2023(),
                                            subnet_selection=ec2.SubnetSelection(subnet_type=ec2.SubnetType.PUBLIC))
             bastion.allow_ssh_access_from(ec2.Peer.any_ipv4())
             bastion.instance.instance.key_name = key_name
